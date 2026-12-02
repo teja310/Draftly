@@ -4,7 +4,7 @@ import { useAuth } from '../auth';
 
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="Ajaia Docs home">
+    <Link to="/" className="logo" aria-label="Draftly home">
       <svg width="22" height="28" viewBox="0 0 22 28" aria-hidden="true">
         <rect width="22" height="28" rx="3" fill="var(--accent)" />
         <rect x="5" y="8" width="12" height="2" fill="white" />

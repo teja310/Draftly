@@ -89,11 +89,11 @@ log('unsupported file rejected');
 // --- Share: Bob viewer, Carol editor
 await alice.getByRole('button', { name: 'Share' }).click();
 const dlg = alice.locator('dialog');
-await dlg.getByLabel('Person').selectOption('bob@ajaia.test');
+await dlg.getByLabel('Person').selectOption('bob@draftly.test');
 await dlg.getByLabel('Access level').selectOption('viewer');
 await dlg.getByRole('button', { name: 'Share' }).click();
 await dlg.getByText('Bob Okafor').waitFor();
-await dlg.getByLabel('Person').selectOption('carol@ajaia.test');
+await dlg.getByLabel('Person').selectOption('carol@draftly.test');
 await dlg.getByLabel('Access level').selectOption('editor');
 await dlg.getByRole('button', { name: 'Share' }).click();
 await dlg.getByText('Carol Singh').waitFor();

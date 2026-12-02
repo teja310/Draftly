@@ -6,9 +6,9 @@ export type DB = Database.Database;
 export const DEMO_PASSWORD = 'demo1234';
 
 export const SEED_USERS = [
-  { email: 'alice@ajaia.test', name: 'Alice Chen' },
-  { email: 'bob@ajaia.test', name: 'Bob Okafor' },
-  { email: 'carol@ajaia.test', name: 'Carol Singh' },
+  { email: 'alice@draftly.test', name: 'Alice Chen' },
+  { email: 'bob@draftly.test', name: 'Bob Okafor' },
+  { email: 'carol@draftly.test', name: 'Carol Singh' },
 ];
 
 const SCHEMA = `
@@ -63,8 +63,8 @@ function seed(db: DB) {
   db.prepare('INSERT INTO documents (id, owner_id, title, content_html) VALUES (?, ?, ?, ?)').run(
     docId,
     ids[0],
-    'Welcome to Ajaia Docs',
-    '<h1>Welcome to Ajaia Docs</h1>' +
+    'Welcome to Draftly',
+    '<h1>Welcome to Draftly</h1>' +
       '<p>This is a <strong>lightweight</strong> collaborative editor. Try <em>formatting</em>, <u>underlining</u>, and lists:</p>' +
       '<ul><li><p>Create and rename documents</p></li><li><p>Import .txt, .md or .docx files</p></li><li><p>Share with teammates as viewer or editor</p></li></ul>' +
       '<p>Changes save automatically.</p>',

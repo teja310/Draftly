@@ -1,26 +1,46 @@
-# Ajaia Docs
+# Draftly
 
-A lightweight, Google-Docs-inspired collaborative document editor. Create, rename and edit rich-text documents, import `.txt` / `.md` / `.docx` files, and share documents with teammates as **viewer** or **editor**.
+Ever wondered what it takes to build the document editor you use every day? Draftly is a from-scratch rebuild of the core Google Docs workflow: open a blank page, type, format, let it save itself, share it with a teammate, and pick it up again later. The editing surface is built on the open-source TipTap/ProseMirror toolkit. The product around it is written here: the API, access control, autosave, conflict handling, file import and sharing.
 
 > **Live demo:** https://ajaia-docs-74n2.onrender.com (free tier; first load after idling can take 30–60 s)
 > **Demo accounts** (password for all: `demo1234`):
-> `alice@ajaia.test` · `bob@ajaia.test` · `carol@ajaia.test`
+> `alice@draftly.test` · `bob@draftly.test` · `carol@draftly.test`
 > Alice owns a seeded "Welcome" document that is already shared with Bob as an editor.
 
 ![Editor](docs/screenshots/editor.png)
 
-## What's included
+## The idea
+
+The best part of a tool like Google Docs is that you never think about it. Nothing asks you to press save, nobody overwrites your work by accident, and shared documents respect who is allowed to do what. Behind that sit a handful of hard problems, and Draftly rebuilds the ones that matter most for a small team:
+
+1. **Sharing has to be real.** Hiding a button isn't access control. A "view only" user must be refused by the server, not just by the interface.
+2. **Two people, one document.** If both save, the second save must not silently wipe out the first.
+3. **Your content is already somewhere.** Notes live in `.txt`, `.md` and `.docx` files, and they should come in with their formatting intact.
+
+## How Draftly solves it
+
+| Challenge | Approach |
+|---|---|
+| Real sharing | One server-side gate (`assertRole`) is called by every document route. Viewers get 403 on writes, and people with no access get 404, so a document's existence isn't leaked. Covered by tests for every role boundary. |
+| Concurrent edits | Optimistic versioning. Every save carries the version the client last saw, and the server only updates if it still matches. On a mismatch the editor freezes and offers "Reload latest" instead of overwriting. |
+| Bringing files in | Upload `.txt`, `.md` or `.docx` (up to 2 MB) to create a new document, or append to an existing one. Imports are converted to HTML and sanitized through the same whitelist as the editor. |
+
+## Features
 
 | Area | Behaviour |
 |---|---|
 | Documents | Create, rename (inline title), edit, delete; autosave ~0.8 s after you stop typing; `Ctrl/⌘+S` saves immediately |
-| Dashboard | Google-Docs-style card grid with live content previews, title search, grid/list toggle (remembered per browser) |
+| Dashboard | Card grid with live content previews, title search, grid/list toggle (remembered per browser) |
 | Formatting | Bold, italic, underline, strikethrough, H1–H3, bulleted & numbered lists, block quote, undo/redo, keyboard shortcuts |
-| File upload | **Supported: `.txt`, `.md`, `.docx` up to 2 MB.** Upload from the dashboard to create a new document, or "Import file" inside a document to append to it |
-| Sharing | Owner shares with another seeded user as *View only* or *Can edit*; can change role or revoke. Dashboard splits **My documents** / **Shared with me** with role badges |
-| Concurrency | Optimistic versioning: if someone else saved first, you get a "newer version exists" banner instead of silently overwriting them |
-| Persistence | SQLite (`server/data.db`, created & seeded on first run). Content stored as sanitized HTML |
-| Security basics | bcrypt password hashes, signed httpOnly session cookie, server-side HTML sanitization, zod validation, 404 (not 403) for documents you can't see |
+| File import | `.txt`, `.md`, `.docx` up to 2 MB, as a new document or appended to the current one |
+| Sharing | Owner shares with another user as *View only* or *Can edit*; can change role or revoke. Dashboard splits **My documents** / **Shared with me** with role badges |
+| Concurrency | "Newer version exists" banner instead of a silent overwrite |
+| Persistence | SQLite (`server/data.db`, created and seeded on first run). Content stored as sanitized HTML |
+| Security basics | bcrypt password hashes, signed httpOnly session cookie, server-side HTML sanitization, zod validation |
+
+## Tech stack
+
+TypeScript end to end: React + Vite with [TipTap](https://tiptap.dev) (ProseMirror) for the editor, Express for the API, SQLite (better-sqlite3) for storage, Vitest + Supertest for API tests, Playwright for a browser smoke test. One Node service serves both the API and the built SPA.
 
 ## Run locally
 
@@ -36,17 +56,17 @@ npm run dev
 
 The SQLite file `server/data.db` is created and seeded automatically. Delete it to reset.
 
-### Production mode (what Render runs)
+### Production mode
 
 ```bash
-npm run build          # builds client/dist
-NODE_ENV=production npm start   # Express serves API + built SPA on $PORT (default 3001)
+npm run build                    # builds client/dist
+NODE_ENV=production npm start    # Express serves API + built SPA on $PORT (default 3001)
 ```
 
 ### Tests
 
 ```bash
-npm test        # 20 API tests (Vitest + Supertest, in-memory SQLite)
+npm test        # API tests (Vitest + Supertest, in-memory SQLite)
 npm run test:ui # browser smoke test of the full user flow (needs Google Chrome installed + app running on :3999)
 ```
 
@@ -74,7 +94,7 @@ server/src
   app.ts         Express app factory (used by tests and index.ts)
   db.ts          schema, migrations, seed data
   auth.ts        login/logout/me + requireUser middleware
-  access.ts      getRole/assertRole — the single access-control gate
+  access.ts      getRole/assertRole: the single access-control gate
   routes/        documents, shares, uploads
   lib/           sanitize (HTML whitelist), convert (txt/md/docx → HTML)
 server/test      API tests + .docx fixture
@@ -87,12 +107,12 @@ e2e/             Playwright smoke test
 docs/            ARCHITECTURE.md, AI_WORKFLOW.md, screenshots
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for decisions and trade-offs, and [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md) for how AI tools were used.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for design decisions and trade-offs, and [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md) for how AI tools were used while building it.
 
-## Scope: what's in, what's out
+## How close is it to the real thing?
 
-**Working end to end:** everything in the table above.
+**Rebuilt:** the everyday loop of creating, renaming, formatting, autosaving, importing, sharing with viewer/editor roles, and a dashboard of your own and shared documents.
 
-**Intentionally not built:** real-time co-editing (cursors, live sync), comments, version history, export, images/tables, public links, self sign-up, search. See the architecture note for why.
+**Not rebuilt (yet):** the parts that need a much larger system, namely real-time multi-cursor co-editing, comments, version history, export, images/tables and public links.
 
-**With another 2–4 hours:** Yjs + WebSocket live collaboration (TipTap has first-class support), version snapshots on each save, and `.docx`/PDF export.
+**Roadmap:** Yjs + WebSocket live collaboration (TipTap has first-class support), version snapshots on each save, `.docx`/PDF export, Postgres for durable hosting.

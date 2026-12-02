@@ -15,13 +15,13 @@ describe('auth', () => {
   it('rejects a wrong password', async () => {
     const res = await request(ctx.app)
       .post('/api/auth/login')
-      .send({ email: 'alice@ajaia.test', password: 'nope' })
+      .send({ email: 'alice@draftly.test', password: 'nope' })
       .expect(401);
     expect(res.body.error).toMatch(/invalid/i);
   });
 
   it('rejects a forged (unsigned) session cookie', async () => {
-    await request(ctx.app).get('/api/documents').set('Cookie', 'ajaia_session=1').expect(401);
+    await request(ctx.app).get('/api/documents').set('Cookie', 'draftly_session=1').expect(401);
   });
 });
 

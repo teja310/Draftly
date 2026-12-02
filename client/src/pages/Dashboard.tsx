@@ -6,7 +6,7 @@ import { Header } from '../components/Header';
 import { UploadButton } from '../components/UploadButton';
 
 type View = 'grid' | 'list';
-const VIEW_KEY = 'ajaia.dashboardView';
+const VIEW_KEY = 'draftly.dashboardView';
 
 // localStorage can be unavailable (private mode, blocked storage); the view toggle is a convenience only.
 function loadView(): View {
@@ -90,7 +90,7 @@ export default function Dashboard() {
     <div className="page">
       <Header>
         <div className="header-search-row">
-          <span className="app-title">Ajaia Docs</span>
+          <span className="app-title">Draftly</span>
           <label className="search">
             <Search size={18} aria-hidden="true" />
             <input

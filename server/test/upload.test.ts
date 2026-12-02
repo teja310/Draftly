@@ -89,7 +89,7 @@ describe('file import', () => {
     expect(res.body.document.content_html).toBe('<p>Existing</p><h2>Appendix</h2>');
     expect(res.body.document.version).toBe(2);
 
-    await ctx.alice.post(`/api/documents/${id}/shares`).send({ email: 'bob@ajaia.test', role: 'viewer' });
+    await ctx.alice.post(`/api/documents/${id}/shares`).send({ email: 'bob@draftly.test', role: 'viewer' });
     await ctx.bob
       .post(`/api/documents/${id}/import`)
       .attach('file', Buffer.from('x'), 'x.txt')

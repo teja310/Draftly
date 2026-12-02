@@ -26,14 +26,14 @@ These are the properties the rest of the design protects.
 - **A coherent editing loop over feature count.** Create, rename, format, autosave, reload, and the content is still there. The autosave hook got the most scrutiny: it is debounced, allows a single in-flight request, retries on failure and queues edits made mid-save. Data-loss bugs concentrate in this code.
 - **Sharing that is enforced, not decorated.** Tests assert that a viewer gets 403 on PATCH and that an outsider gets 404.
 - **No silent corruption of other people's work.** Without live collaboration, two people can still open the same document. On a version mismatch the server returns 409. The client freezes the editor and offers "Reload latest". It is the cheapest mechanism that rules out silent overwrites.
-- **Low friction for reviewers.** Seeded accounts, one-click demo login, no database to provision and one deployable service.
+- **Low friction to try.** Seeded accounts, one-click demo login, no database to provision and one deployable service.
 
 ## Decisions and trade-offs
 
 | Decision | Rationale | Cost, and how it is contained |
 |---|---|---|
 | **HTML as the storage format** (TipTap `getHTML()`) | Round-trips through the editor losslessly for the supported features. Imported `.docx` and `.md` become HTML naturally. Easy to inspect in the database. | ProseMirror JSON is stricter and easier to diff and merge. The whitelist sanitizer (invariant 3) keeps stored HTML within what the editor can load. |
-| **Optimistic version check, not real-time sync** | Live collaboration (Yjs or OT) is the largest Google Docs feature and would have consumed most of the timebox. Versioning gives data safety in about 30 lines. | Users don't see each other's edits live, and a conflict requires a reload. |
+| **Optimistic version check, not real-time sync** | Live collaboration (Yjs or OT) is the largest Google Docs feature and is a much larger build than this project needed. Versioning gives data safety in about 30 lines. | Users don't see each other's edits live, and a conflict requires a reload. |
 | **SQLite via better-sqlite3** | Synchronous API keeps route code simple. No service to provision. WAL mode is ample for this load. | Storage is ephemeral on Render's free tier (documented). The schema is plain SQL, so a Postgres migration is confined to `db.ts`. |
 | **Signed cookie session, seeded users** | Enough to demonstrate ownership and sharing properly (bcrypt hashes, httpOnly, signed cookie) without building registration. | No sign-up and no password reset. |
 | **404 for "no access"** | Doesn't reveal whether a document id exists. | A less specific error for legitimate users. |
@@ -49,8 +49,8 @@ These are the properties the rest of the design protects.
 
 ## Testing
 
-- **20 API tests** (Vitest + Supertest) against a real in-memory SQLite. They cover auth, CRUD, sanitization, validation, the 409 conflict path, every role boundary (owner, editor, viewer, outsider) for read, write, share and delete, and imports of `.md`, `.txt`, a real `.docx` fixture, corrupt files, unsupported types and oversized files.
-- **A Playwright smoke test** drives the real UI in Chrome through the full reviewer flow: three users, formatting, reload, import, share, read-only enforcement and the conflict banner. It also produces the screenshots in `docs/screenshots/`.
+- **21 API tests** (Vitest + Supertest) against a real in-memory SQLite. They cover auth, CRUD, sanitization, validation, the 409 conflict path, every role boundary (owner, editor, viewer, outsider) for read, write, share and delete, and imports of `.md`, `.txt`, a real `.docx` fixture, corrupt files, unsupported types and oversized files.
+- **A Playwright smoke test** drives the real UI in Chrome through the full user flow: three users, formatting, reload, import, share, read-only enforcement and the conflict banner. It also produces the screenshots in `docs/screenshots/`.
 
 The split is deliberate. The API tests carry the correctness guarantees, since access control and concurrency are server concerns. The browser test covers what only a browser can show: persistence of formatting across reload and the client's behavior on conflict.
 
@@ -62,7 +62,7 @@ The split is deliberate. The API tests carry the correctness guarantees, since a
 - Imports that contain unsupported structures (images, tables) lose them.
 - No sign-up, password reset or rate limiting.
 
-## Next steps (about 2–4 hours)
+## Next steps
 
 1. **Live collaboration:** `@tiptap/extension-collaboration`, Yjs and a `y-websocket` endpoint on the same Express server. The version column then becomes unnecessary for content but still guards titles.
 2. **Version history:** insert a `document_versions` row on each successful PATCH, with a side panel to preview and restore.

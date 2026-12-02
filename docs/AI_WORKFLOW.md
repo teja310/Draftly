@@ -1,4 +1,4 @@
-# AI workflow note
+# AI workflow notes
 
 ## Approach: the agent as a component I had to engineer around
 
@@ -11,7 +11,7 @@ I treated the coding agent the way an AI engineer treats any model in a system: 
 
 ## How I structured the work
 
-**1. Spec first, using plan mode as a checkpoint.** I gave the agent the full brief and kept it in plan mode until I approved a written plan covering the stack, data model, API surface, a build order with time estimates and an explicit list of what not to build. No code was generated before approval. The "not to build" list works as a constraint on the agent: it limits scope drift, which is the main way an agent blows a 4-6 hour timebox.
+**1. Spec first, using plan mode as a checkpoint.** I gave the agent the full requirements and kept it in plan mode until I approved a written plan covering the stack, data model, API surface, a build order with time estimates and an explicit list of what not to build. No code was generated before approval. The "not to build" list works as a constraint on the agent: it limits scope drift, which is the main way an agent drifts beyond a sensible scope.
 
 **2. Interrogating the model's first suggestion.** I did not accept the first stack proposal. Before approving it I:
 
@@ -24,16 +24,16 @@ I chose **TypeScript end to end**: React + Vite with **TipTap** (ProseMirror) fo
 
 **4. Grounding the agent against version drift.** npm installed newer major versions than the model's training data covers (Express 5, Zod 4, TipTap 3, Vite 8). Left alone, a model will write plausible code against APIs it remembers from older versions. The agent read the installed type definitions before writing editor code, so it was working from the actual APIs rather than recall.
 
-**5. A verification gate before anything shipped.** Before pushing, I required a full re-check of the build against every requirement in the brief: type-check, the API test suite, a browser run as all three demo users in dev and production modes, and confirmation that data survives a server restart.
+**5. A verification gate before anything shipped.** Before pushing, I required a full re-check of the build against every requirement: type-check, the API test suite, a browser run as all three demo users in dev and production modes, and confirmation that data survives a server restart.
 
-**6. Shipping.** I set up the GitHub repo and commit identity, made the repo public so reviewers can read the code, and deployed with a Render Blueprint.
+**6. Shipping.** I set up the GitHub repo and commit identity, made the repo public, and deployed with a Render Blueprint.
 
 ## Where AI materially sped things up
 
 - **Boilerplate:** Express app factory, SQLite schema, zod validation, typed fetch wrapper, CSS.
-- **Tests:** a Supertest helper that logs in all three demo users, plus 20 API tests covering every role boundary. Tests are usually the first thing cut under time pressure; here they cost almost nothing.
+- **Tests:** a Supertest helper that logs in all three demo users, plus 21 API tests covering every role boundary. Tests are usually the first thing cut when time is short; here they cost almost nothing.
 - **Library migration:** reading installed types and adapting to the newer major versions (see above).
-- **Automated UI verification:** a Playwright script that runs the whole reviewer flow and saves screenshots for review.
+- **Automated UI verification:** a Playwright script that runs the whole user flow and saves screenshots for review.
 
 ## Where the model's output was wrong, and what I did
 
@@ -56,7 +56,7 @@ Two patterns stood out. First, several failures (the underline drop, the mislead
 
 | Concern | Method |
 |---|---|
-| API behaviour and access control | 20 Vitest/Supertest tests against a real in-memory SQLite; every role boundary asserted |
+| API behaviour and access control | 21 Vitest/Supertest tests against a real in-memory SQLite; every role boundary asserted |
 | Formatting survives save and reload | UI test reloads the page and checks that every formatting tag is still present |
 | Sharing, seen from the other user's side | UI test logs in as Bob and Carol in separate browser sessions |
 | Conflict detection | Carol saves, then Alice's stale tab edits; test asserts the 409 banner and that "Reload latest" shows Carol's text |

@@ -22,5 +22,5 @@ const app = createApp(db, {
 });
 
 app.listen(port, () => {
-  console.log(`Ajaia Docs listening on http://localhost:${port} (db: ${dbFile})`);
+  console.log(`Draftly listening on http://localhost:${port} (db: ${dbFile})`);
 });

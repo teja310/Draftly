@@ -9,7 +9,7 @@ export async function setup() {
 
   async function login(name: 'alice' | 'bob' | 'carol') {
     const agent = request.agent(app);
-    await agent.post('/api/auth/login').send({ email: `${name}@ajaia.test`, password: DEMO_PASSWORD }).expect(200);
+    await agent.post('/api/auth/login').send({ email: `${name}@draftly.test`, password: DEMO_PASSWORD }).expect(200);
     return agent;
   }
 

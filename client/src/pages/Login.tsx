@@ -3,9 +3,9 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 
 const DEMO_USERS = [
-  { email: 'alice@ajaia.test', name: 'Alice Chen' },
-  { email: 'bob@ajaia.test', name: 'Bob Okafor' },
-  { email: 'carol@ajaia.test', name: 'Carol Singh' },
+  { email: 'alice@draftly.test', name: 'Alice Chen' },
+  { email: 'bob@draftly.test', name: 'Bob Okafor' },
+  { email: 'carol@draftly.test', name: 'Carol Singh' },
 ];
 const DEMO_PASSWORD = 'demo1234';
 
@@ -39,7 +39,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
-        <h1>Ajaia Docs</h1>
+        <h1>Draftly</h1>
         <p className="muted">Sign in to create, edit and share documents.</p>
 
         <label>

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { DB } from './db.js';
 import { HttpError } from './errors.js';
 
-export const SESSION_COOKIE = 'ajaia_session';
+export const SESSION_COOKIE = 'draftly_session';
 
 export interface User {
   id: number;

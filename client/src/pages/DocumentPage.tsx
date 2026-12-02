@@ -104,9 +104,9 @@ function Editor({ initial }: { initial: Doc }) {
   }, [save.flush]);
 
   useEffect(() => {
-    document.title = `${savedTitle} – Ajaia Docs`;
+    document.title = `${savedTitle} – Draftly`;
     return () => {
-      document.title = 'Ajaia Docs';
+      document.title = 'Draftly';
     };
   }, [savedTitle]);
 

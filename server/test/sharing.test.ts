@@ -14,7 +14,7 @@ const listTitles = (rows: { title: string }[]) => rows.map((r) => r.title);
 
 describe('sharing', () => {
   it('separates owned and shared documents on the dashboard', async () => {
-    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@ajaia.test', role: 'viewer' }).expect(201);
+    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@draftly.test', role: 'viewer' }).expect(201);
 
     const alice = (await ctx.alice.get('/api/documents')).body;
     const bob = (await ctx.bob.get('/api/documents')).body;
@@ -27,7 +27,7 @@ describe('sharing', () => {
   });
 
   it('lets a viewer read but not edit', async () => {
-    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@ajaia.test', role: 'viewer' }).expect(201);
+    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@draftly.test', role: 'viewer' }).expect(201);
 
     const read = await ctx.bob.get(`/api/documents/${docId}`).expect(200);
     expect(read.body.document.role).toBe('viewer');
@@ -36,21 +36,21 @@ describe('sharing', () => {
   });
 
   it('lets an editor edit, but not share or delete', async () => {
-    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'carol@ajaia.test', role: 'editor' }).expect(201);
+    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'carol@draftly.test', role: 'editor' }).expect(201);
 
     await ctx.carol.patch(`/api/documents/${docId}`).send({ content_html: '<p>edited by carol</p>', version: 1 }).expect(200);
     const seenByOwner = await ctx.alice.get(`/api/documents/${docId}`);
     expect(seenByOwner.body.document.content_html).toBe('<p>edited by carol</p>');
 
-    await ctx.carol.post(`/api/documents/${docId}/shares`).send({ email: 'bob@ajaia.test', role: 'editor' }).expect(403);
+    await ctx.carol.post(`/api/documents/${docId}/shares`).send({ email: 'bob@draftly.test', role: 'editor' }).expect(403);
     await ctx.carol.delete(`/api/documents/${docId}`).expect(403);
   });
 
   it('changes role on re-share and revokes access', async () => {
-    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@ajaia.test', role: 'viewer' }).expect(201);
+    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@draftly.test', role: 'viewer' }).expect(201);
     const upgraded = await ctx.alice
       .post(`/api/documents/${docId}/shares`)
-      .send({ email: 'bob@ajaia.test', role: 'editor' })
+      .send({ email: 'bob@draftly.test', role: 'editor' })
       .expect(201);
     expect(upgraded.body.shares).toHaveLength(1);
     expect(upgraded.body.shares[0].role).toBe('editor');
@@ -63,11 +63,11 @@ describe('sharing', () => {
   it('validates share targets', async () => {
     const unknown = await ctx.alice
       .post(`/api/documents/${docId}/shares`)
-      .send({ email: 'nobody@ajaia.test', role: 'viewer' })
+      .send({ email: 'nobody@draftly.test', role: 'viewer' })
       .expect(404);
     expect(unknown.body.error).toMatch(/no user/i);
 
-    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'alice@ajaia.test', role: 'viewer' }).expect(400);
-    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@ajaia.test', role: 'admin' }).expect(400);
+    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'alice@draftly.test', role: 'viewer' }).expect(400);
+    await ctx.alice.post(`/api/documents/${docId}/shares`).send({ email: 'bob@draftly.test', role: 'admin' }).expect(400);
   });
 });
